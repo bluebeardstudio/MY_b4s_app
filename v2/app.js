@@ -540,7 +540,7 @@ function submitBcsWhatsApp() {
 
 // Одноразовий перенос даних із v1 (аркуші Team і Responses)
 async function importFromSheets() {
-  if (!confirm('Імпортувати склад і останні статуси з Google-таблиці?\nНаявні люди з тими самими іменами не дублюватимуться.')) return;
+  if (!confirm('Імпортувати склад і останні статуси з Google-таблиці?\nНаявні люди не дублюватимуться; статуси, подані вже в новій версії, не перезаписуються.')) return;
   setMessage('Імпорт…', 'info');
   try {
     const res = await sheetsCall('exportAll');
@@ -563,8 +563,10 @@ async function importFromSheets() {
     maxOps = 15;
     for (const r of res.responses) {
       const m = byName.get(String(r.name).trim().toLowerCase());
-      if (!m || !L.statusInfo(r.status) || state.reports[m.id]) continue;
-      const when = r.submittedAt ? new Date(r.submittedAt) : new Date();
+      const existing = state.reports[m.id];
+      if (!m || !L.statusInfo(r.status) || (existing && existing.submittedBy !== 'import')) continue;
+      // час подачі невідомий (у v1 для відпусток писалась дата закінчення) — вважаємо звіт старим
+      const when = r.submittedAt ? new Date(r.submittedAt) : new Date(Date.now() - 3 * 864e5);
       const until = L.needsUntil(r.status) ? (r.until || null) : null;
       if (L.needsUntil(r.status) && !until) continue;
       batch.set(doc(db, 'reports', m.id), {
