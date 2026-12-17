@@ -645,10 +645,26 @@ async function registerPush(interactive) {
   return true;
 }
 
+async function sendTestPush(e) {
+  const member = state.members.find(m => m.id === $('name').value);
+  if (!member) return;
+  e.target.disabled = true;
+  try {
+    await registerPush(false);
+    const res = await sheetsCall('pingMany', { names: [member.name] });
+    const r = (res.results || [])[0] || {};
+    setMessage(r.via === 'push' ? '✅ Тестове сповіщення надіслано — перевірте телефон.'
+      : r.ok ? 'Пристрій ще не зареєстровано, надіслано лист. Спробуйте за хвилину.'
+      : 'Не вдалося: ' + (r.error || 'невідома помилка'), r.ok ? 'ok' : 'err');
+  } catch (err) { setMessage('Не вдалося: ' + err.message, 'err'); }
+  e.target.disabled = false;
+}
+
 async function renderPushCard() {
   const card = $('pushCard');
   card.replaceChildren();
   card.hidden = true;
+  $('pushTestLink').hidden = true;
   if (!$('name').value) return;
   if (!(await pushSupported())) {
     if (isIOS && !isStandalone) {
@@ -659,27 +675,9 @@ async function renderPushCard() {
   }
   if (Notification.permission === 'granted') {
     registerPush(false).catch(e => console.warn('push', e));
-    const member = state.members.find(m => m.id === $('name').value);
-    card.hidden = false;
-    card.classList.add('on');
-    card.append(
-      el('div', {}, '🔔 Нагадування на цьому пристрої увімкнено'),
-      el('button', { type: 'button', class: 'push-btn ghost', onclick: async (e) => {
-        e.target.disabled = true;
-        try {
-          await registerPush(false);
-          const res = await sheetsCall('pingMany', { names: [member.name] });
-          const r = (res.results || [])[0] || {};
-          setMessage(r.via === 'push' ? '✅ Тестове сповіщення надіслано — перевірте телефон.'
-            : r.ok ? 'Пристрій ще не зареєстровано, надіслано лист. Спробуйте за хвилину.'
-            : 'Не вдалося: ' + (r.error || 'невідома помилка'), r.ok ? 'ok' : 'err');
-        } catch (err) { setMessage('Не вдалося: ' + err.message, 'err'); }
-        e.target.disabled = false;
-      } }, 'Тест'),
-    );
+    $('pushTestLink').hidden = false;
     return;
   }
-  card.classList.remove('on');
   card.hidden = false;
   if (Notification.permission === 'denied') {
     card.append(el('div', {}, '🔕 Сповіщення заблоковані. Дозвольте їх у налаштуваннях браузера для цього сайту.'));
@@ -713,6 +711,7 @@ function initAdminUI() {
   $('addMemberForm').addEventListener('submit', addMember);
   $('importBtn').addEventListener('click', importFromSheets);
   initOtherForm();
+  $('pushTestLink').addEventListener('click', sendTestPush);
 }
 
 initChrome();

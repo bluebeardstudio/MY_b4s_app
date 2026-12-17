@@ -1,6 +1,6 @@
 // Service worker: застосунок відкривається і без інтернету.
 // При кожному оновленні файлів збільшуйте VERSION.
-const VERSION = 'b4s-v2.2.1';
+const VERSION = 'b4s-v2.2.2';
 const SHELL = [
   './', './index.html', './style.css', './app.js', './logic.js', './config.js',
   './manifest.json', './icon.png',
