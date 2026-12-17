@@ -569,10 +569,9 @@ async function importFromSheets() {
       // час подачі невідомий (у v1 для відпусток писалась дата закінчення) — вважаємо звіт старим
       const when = r.submittedAt ? new Date(r.submittedAt) : new Date(Date.now() - 3 * 864e5);
       const until = L.needsUntil(r.status) ? (r.until || null) : null;
-      if (L.needsUntil(r.status) && !until) continue;
       batch.set(doc(db, 'reports', m.id), {
         memberId: m.id, name: m.name, status: r.status,
-        task: L.needsUntil(r.status) ? L.taskForStatus(r.status, '', until) : String(r.task || '').slice(0, 500),
+        task: L.needsUntil(r.status) && until ? L.taskForStatus(r.status, '', until) : String(r.task || '').slice(0, 500),
         until, submittedAt: Timestamp.fromDate(when > new Date() ? new Date() : when), submittedBy: 'import',
       }); ops++; addedR++;
       await commitIfFull();

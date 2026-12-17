@@ -45,7 +45,7 @@ export function formatStamp(d) {
 }
 
 export function taskForStatus(status, task, until) {
-  return needsUntil(status) ? `${status} до ${formatUntil(until)}` : (task || '').trim();
+  return needsUntil(status) && until ? `${status} до ${formatUntil(until)}` : (task || '').trim();
 }
 
 // Звіт поданий "на сьогодні": до 12:00 рахується і вчорашній, після — тільки сьогоднішній

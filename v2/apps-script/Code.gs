@@ -269,10 +269,11 @@ function exportResponses() {
     var status = String(r[2] || "").trim();
     var task = String(r[3] || "");
     var isLong = LONG_STATUSES.indexOf(status) > -1;
-    var until = isLong ? (parseAnyDate(r[4]) || parseAnyDate((task.match(/\d{2}\.\d{2}\.\d{4}/) || [])[0]) || parseAnyDate(r[0])) : null;
-    var submitted = parseAnyDate(r[0]);
-    // у v1 для відпустки в колонку A писалась дата закінчення — це не час подачі
-    if (isLong && submitted && until && dayKey(submitted) === dayKey(until)) submitted = null;
+    // у v1 для відпустки/лікування в колонку A писалась дата закінчення (без часу) — це не час подачі
+    var a = r[0];
+    var aDateOnly = (a instanceof Date) ? (a.getHours() === 0 && a.getMinutes() === 0) : /^\s*\d{2}\.\d{2}\.\d{4}\s*$/.test(String(a));
+    var until = isLong ? (parseAnyDate(r[4]) || parseAnyDate((task.match(/\d{2}\.\d{2}\.\d{4}/) || [])[0]) || (aDateOnly ? parseAnyDate(a) : null)) : null;
+    var submitted = (isLong && aDateOnly) ? null : parseAnyDate(a);
     return {
       name: String(r[1] || "").trim(),
       status: status,
