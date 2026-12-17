@@ -3,12 +3,12 @@
 // 1) Firebase → Project settings → General → Your apps → Web app → SDK setup and configuration → Config
 //    Ці ключі не секретні: захист даних забезпечують правила Firestore (firestore.rules).
 export const firebaseConfig = {
-  apiKey: "ВСТАВТЕ_СЮДИ",
+  apiKey: "AIzaSyBIh29HVxC4XozWLP7Hx9Yb7-NbnvzLzWM",
   authDomain: "b4s-teleradio.firebaseapp.com",
   projectId: "b4s-teleradio",
   storageBucket: "b4s-teleradio.firebasestorage.app",
-  messagingSenderId: "ВСТАВТЕ_СЮДИ",
-  appId: "ВСТАВТЕ_СЮДИ",
+  messagingSenderId: "586519224072",
+  appId: "1:586519224072:web:9248dc7a1ba375b50bd6bd",
 };
 
 // 2) URL НОВОГО розгортання Apps Script (Deploy → New deployment). Старе розгортання
