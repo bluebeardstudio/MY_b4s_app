@@ -563,8 +563,9 @@ async function importFromSheets() {
     maxOps = 15;
     for (const r of res.responses) {
       const m = byName.get(String(r.name).trim().toLowerCase());
+      if (!m || !L.statusInfo(r.status)) continue;
       const existing = state.reports[m.id];
-      if (!m || !L.statusInfo(r.status) || (existing && existing.submittedBy !== 'import')) continue;
+      if (existing && existing.submittedBy !== 'import') continue;
       // час подачі невідомий (у v1 для відпусток писалась дата закінчення) — вважаємо звіт старим
       const when = r.submittedAt ? new Date(r.submittedAt) : new Date(Date.now() - 3 * 864e5);
       const until = L.needsUntil(r.status) ? (r.until || null) : null;
