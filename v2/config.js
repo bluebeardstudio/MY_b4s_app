@@ -13,7 +13,7 @@ export const firebaseConfig = {
 
 // 2) URL НОВОГО розгортання Apps Script (Deploy → New deployment). Старе розгортання
 //    залишається для v1, поки ми тестуємо v2.
-export const SHEETS_URL = "ВСТАВТЕ_URL_НОВОГО_РОЗГОРТАННЯ";
+export const SHEETS_URL = "https://script.google.com/macros/s/AKfycbzti78dqOWq8GE-Z5LSbloBl4OamTUE_MnQtwEtsrD6YGrth8BdQ_TsyPxO0xXFSDtg/exec";
 
 // 3) Кому йде звіт у WhatsApp і назва підрозділу в ньому
 export const WHATSAPP_PHONE = "380933193077";
