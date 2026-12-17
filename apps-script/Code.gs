@@ -1,4 +1,4 @@
-// БЧС v2 — резервна Google-таблиця + PDF + email-нагадування.
+// БЧС v2 — резервна Google-таблиця + PDF + нагадування (пуш або email).
 // Основні дані тепер у Firebase; сюди застосунок дописує копію у фоні.
 // 
 // Аркуші:
@@ -8,12 +8,15 @@
 // BCS_Log    — коли і як подавався звіт БЧС, хто був записаний автоматично
 // Final_B4S  — ваш аркуш для PDF (не чіпається)
 // Notification_Time — A2: час щоденного нагадування (напр. 18:00)
+// Tokens     — пристрої з увімкненими пуш-сповіщеннями: A ім'я | B токен | C оновлено
 
 var SS = SpreadsheetApp.getActiveSpreadsheet();
 var TZ = Session.getScriptTimeZone(); // має бути Europe/Kiev (Project Settings → Time zone)
 var RESP_HEADERS = ["Дата подачі", "Службовець", "Статус", "Задача", "До", "Джерело"];
 var LONG_STATUSES = ["Відпустка", "Лікування", "Відрядження"];
 var DEADLINE_HOUR = 12;
+var FCM_PROJECT = "b4s-teleradio";
+var APP_URL = "https://bluebeardstudio.github.io/MY_b4s_app/";
 
 function json(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
@@ -56,6 +59,10 @@ function doPost(e) {
       case "pingMany":
         var names = data.names || [];
         return json({ ok: true, results: names.map(function (n) { return pingByName(String(n)); }) });
+
+      case "pushToken":
+        savePushToken(String(data.name || ""), String(data.token || ""));
+        return json({ ok: true });
 
       case "exportAll":
         return json({ ok: true, team: teamNames(), responses: exportResponses() });
@@ -188,18 +195,82 @@ function sendReminder(name, email) {
   MailApp.sendEmail({
     to: email,
     subject: "⚡️ Нагадування БЧС: подайте план",
-    htmlBody: "<b>" + name.replace(/[<>&]/g, "") + "</b>, терміново подайте план на завтра у застосунку БЧС!",
+    htmlBody: "<b>" + name.replace(/[<>&]/g, "") + "</b>, терміново подайте план на завтра у застосунку БЧС!<br><a href=\"" + APP_URL + "\">Відкрити БЧС</a>",
   });
 }
 
-function pingByName(name) {
+// Спершу пуш на всі пристрої людини; якщо жодного немає або не дійшло — лист
+function notify(name) {
+  var pushed = 0;
+  try { pushed = sendPush(name, "⚡️ БЧС: подайте план", name + ", подайте план на завтра"); }
+  catch (err) { Logger.log("push " + name + ": " + err); }
+  if (pushed > 0) return { name: name, ok: true, via: "push" };
   var email = emailFor(name);
-  if (email.indexOf("@") === -1) return { name: name, ok: false, error: "немає пошти в аркуші Team" };
-  try { sendReminder(name, email); return { name: name, ok: true }; }
+  if (email.indexOf("@") === -1) return { name: name, ok: false, error: "немає ні сповіщень, ні пошти" };
+  try { sendReminder(name, email); return { name: name, ok: true, via: "email" }; }
   catch (err) { return { name: name, ok: false, error: String(err) }; }
 }
 
-// Тригер за часом (Triggers → Time-driven), як і раніше
+function pingByName(name) { return notify(name); }
+
+// ---------- Пуш (Firebase Cloud Messaging) ----------
+
+function tokensSheet() {
+  var sh = SS.getSheetByName("Tokens");
+  if (!sh) { sh = SS.insertSheet("Tokens"); sh.appendRow(["Name", "FCM-Token", "Оновлено"]); }
+  return sh;
+}
+
+function savePushToken(name, token) {
+  name = name.trim();
+  if (!name || token.length < 20 || token.charAt(0) === "{") return;
+  var sh = tokensSheet();
+  var stamp = Utilities.formatDate(new Date(), TZ, "dd.MM.yyyy HH:mm:ss");
+  var last = sh.getLastRow();
+  if (last > 1) {
+    var vals = sh.getRange(2, 1, last - 1, 2).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (String(vals[i][1]) === token) { sh.getRange(i + 2, 1, 1, 3).setValues([[name, token, stamp]]); return; }
+    }
+  }
+  sh.appendRow([name, token, stamp]);
+}
+
+function sendPush(name, title, body) {
+  var sh = tokensSheet();
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var vals = sh.getRange(2, 1, last - 1, 2).getValues();
+  var sent = 0, dead = [];
+  for (var i = 0; i < vals.length; i++) {
+    var token = String(vals[i][1] || "");
+    if (String(vals[i][0]).trim() !== name.trim() || token.length < 20 || token.charAt(0) === "{") continue;
+    var res = UrlFetchApp.fetch("https://fcm.googleapis.com/v1/projects/" + FCM_PROJECT + "/messages:send", {
+      method: "post",
+      contentType: "application/json",
+      headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken(), "x-goog-user-project": FCM_PROJECT },
+      muteHttpExceptions: true,
+      payload: JSON.stringify({ message: {
+        token: token,
+        data: { title: title, body: body, link: APP_URL },
+        webpush: { headers: { Urgency: "high", TTL: "43200" } },
+      } }),
+    });
+    var code = res.getResponseCode();
+    if (code === 200) sent++;
+    else if (code === 404 || /UNREGISTERED/.test(res.getContentText())) dead.push(i + 2);
+    else Logger.log("FCM " + code + ": " + res.getContentText());
+  }
+  dead.sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
+  return sent;
+}
+
+// Ручна перевірка з редактора: пуш собі
+function testPushToMe() {
+  Logger.log("надіслано: " + sendPush("Власенко В.", "БЧС: тест", "Пуш-нагадування працюють ✅"));
+}
+
+// Нагадування всім, хто ще не подав (викликається з checkAndSendScheduledReminders)
 function sendRemindersToMissingMembers() {
   var sh = SS.getSheetByName("Responses");
   var latest = {};
@@ -212,10 +283,8 @@ function sendRemindersToMissingMembers() {
   teamNames().forEach(function (name) {
     var r = latest[name];
     if (r && (isFresh(r[0], now) || isCovered(r[2], r[3], r[4], now))) return;
-    var email = emailFor(name);
-    if (email.indexOf("@") > -1) {
-      try { sendReminder(name, email); } catch (err) { Logger.log(name + ": " + err); }
-    }
+    var res = notify(name);
+    if (!res.ok) Logger.log(name + ": " + res.error);
   });
 }
 
@@ -285,7 +354,7 @@ function exportResponses() {
 
 // Годинний тригер (Triggers → checkAndSendScheduledReminders, щогодини).
 // Раз на день, щойно настав час з аркуша Notification_Time!A2 (напр. 18:00),
-// шле лист тим, хто ще не подав звіт. Помилки ловляться — тригер не падає.
+// шле пуш (або лист) тим, хто ще не подав звіт. Помилки ловляться — тригер не падає.
 function checkAndSendScheduledReminders() {
   try {
     var now = new Date();

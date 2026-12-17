@@ -32,7 +32,8 @@
 2. ⚙️ Project Settings → Time zone: **(GMT+02:00) Kyiv**.
 3. **Deploy → New deployment** → Web app, Execute as: Me, Who has access: Anyone → Deploy.
    Новий URL вписати в `SHEETS_URL` у `config.js`. Старе розгортання не чіпати — на ньому працює v1.
-4. Тригер **checkAndSendScheduledReminders** (Time-driven, щогодини) раз на день, у час з аркуша `Notification_Time!A2` (зараз 18:00), шле лист тим, хто ще не подав. Пошти — в аркуші `Team`, колонка B.
+4. Тригер **checkAndSendScheduledReminders** (Time-driven, щогодини) раз на день, у час з аркуша `Notification_Time!A2` (зараз 18:00), шле нагадування тим, хто ще не подав: пуш на телефон, якщо людина ввімкнула сповіщення (кнопка «🔔 Увімкнути» в застосунку), інакше лист на пошту з аркуша `Team` (колонка B). Пристрої зі сповіщеннями — в аркуші `Tokens`. Перевірка вручну: функція `testPushToMe` у редакторі.
+5. Для пушів у `appsscript.json` потрібні права `script.external_request` і `firebase.messaging`.
 
 Аркуш `Responses` тепер має колонки: *Дата подачі | Службовець | Статус | Задача | До | Джерело*.
 Перші 4 колонки — як раніше, тож формули в `Final_B4S` мають працювати. **Перевірте `Final_B4S` після першого звіту.**

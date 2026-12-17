@@ -6,7 +6,7 @@ import {
   serverTimestamp, Timestamp, query, limit,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-import { firebaseConfig, SHEETS_URL, WHATSAPP_PHONE, UNIT_NAME, APP_VERSION } from './config.js';
+import { firebaseConfig, SHEETS_URL, WHATSAPP_PHONE, UNIT_NAME, APP_VERSION, VAPID_KEY } from './config.js';
 import * as L from './logic.js';
 
 // ============ Firebase ============
@@ -27,7 +27,7 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
-const LS = { member: 'b4s_member_id', theme: 'b4s_theme', queue: 'b4s_sheet_queue' };
+const LS = { member: 'b4s_member_id', theme: 'b4s_theme', queue: 'b4s_sheet_queue', push: 'b4s_push' };
 
 // ============ Утиліти ============
 function el(tag, props = {}, ...children) {
@@ -233,6 +233,7 @@ function initUserForm() {
   $('name').addEventListener('change', () => {
     localStorage.setItem(LS.member, $('name').value);
     loadMyReport();
+    renderPushCard();
   });
 
   $('planForm').addEventListener('submit', onUserSubmit);
@@ -313,7 +314,7 @@ function subscribeMembers() {
       .sort((a, b) => a.name.localeCompare(b.name, 'uk'));
     renderMemberSelects();
     if (state.isAdmin) renderAdmin();
-    if ($('name').value && $('lastSubmitInfo').hidden) loadMyReport();
+    if ($('name').value && $('lastSubmitInfo').hidden) { loadMyReport(); renderPushCard(); }
   }, (err) => {
     console.error(err);
     $('name').replaceChildren(el('option', { value: '', disabled: '', selected: '' }, 'Помилка завантаження'));
@@ -604,6 +605,81 @@ async function importFromSheets() {
     console.error(e);
     setMessage('❌ Імпорт не вдався: ' + e.message, 'err');
   }
+}
+
+// ============ Пуш-нагадування ============
+// Токен пристрою прив'язується до обраного імені і йде в аркуш Tokens;
+// нагадування (о 18:00 і кнопка «Нагадати») шле Apps Script через Firebase Cloud Messaging.
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let messagingMod = null;
+
+async function pushSupported() {
+  if (!('serviceWorker' in navigator) || !('Notification' in window) || !('PushManager' in window)) return false;
+  try {
+    messagingMod = messagingMod || await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-messaging.js');
+    return await messagingMod.isSupported();
+  } catch { return false; }
+}
+
+async function registerPush(interactive) {
+  const member = state.members.find(m => m.id === $('name').value);
+  if (!member) return false;
+  if (interactive && Notification.permission === 'default') {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { renderPushCard(); return false; }
+  }
+  if (Notification.permission !== 'granted') return false;
+  const reg = await navigator.serviceWorker.ready;
+  const token = await messagingMod.getToken(messagingMod.getMessaging(app), {
+    vapidKey: VAPID_KEY, serviceWorkerRegistration: reg,
+  });
+  if (!token) return false;
+  const key = member.name + '|' + token;
+  const prev = JSON.parse(localStorage.getItem(LS.push) || '{}');
+  // повторно шлемо раз на тиждень або якщо змінились ім'я/токен
+  if (prev.key !== key || Date.now() - (prev.t || 0) > 7 * 864e5) {
+    sheetsBackground('pushToken', { name: member.name, token });
+    localStorage.setItem(LS.push, JSON.stringify({ key, t: Date.now() }));
+  }
+  return true;
+}
+
+async function renderPushCard() {
+  const card = $('pushCard');
+  card.replaceChildren();
+  card.hidden = true;
+  if (!$('name').value) return;
+  if (!(await pushSupported())) {
+    if (isIOS && !isStandalone) {
+      card.hidden = false;
+      card.append(el('div', {}, '🔔 Щоб отримувати нагадування на iPhone: натисніть «Поділитися» → «На початковий екран» і відкривайте БЧС з іконки.'));
+    }
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    registerPush(false).catch(e => console.warn('push', e));
+    return;
+  }
+  card.hidden = false;
+  if (Notification.permission === 'denied') {
+    card.append(el('div', {}, '🔕 Сповіщення заблоковані. Дозвольте їх у налаштуваннях браузера для цього сайту.'));
+    return;
+  }
+  card.append(
+    el('div', {}, 'Отримувати нагадування, якщо забули подати звіт?'),
+    el('button', { type: 'button', class: 'push-btn', onclick: async (e) => {
+      e.target.disabled = true;
+      try {
+        const ok = await registerPush(true);
+        setMessage(ok ? '🔔 Нагадування увімкнено на цьому пристрої.' : 'Сповіщення не дозволено.', ok ? 'ok' : 'err');
+      } catch (err) {
+        console.error(err);
+        setMessage('Не вдалося увімкнути сповіщення: ' + err.message, 'err');
+      }
+      renderPushCard();
+    } }, '🔔 Увімкнути'),
+  );
 }
 
 // ============ Старт ============

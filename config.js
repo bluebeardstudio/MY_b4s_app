@@ -19,4 +19,7 @@ export const SHEETS_URL = "https://script.google.com/macros/s/AKfycbzti78dqOWq8G
 export const WHATSAPP_PHONE = "380933193077";
 export const UNIT_NAME = "Телерадіо відділ";
 
-export const APP_VERSION = "v2.1.0";
+// Публічний ключ Web Push (Firebase → Project settings → Cloud Messaging → Web Push certificates)
+export const VAPID_KEY = "BBsMcXvFLlyj2kBm7rd3-dDw_JhURhVQfFNTqQwEKKNP9k7VohyWT053G6CGlB6NQZa_D6bjtojXs_rbSv_L39k";
+
+export const APP_VERSION = "v2.2.0";

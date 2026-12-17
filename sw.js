@@ -1,6 +1,6 @@
 // Service worker: застосунок відкривається і без інтернету.
 // При кожному оновленні файлів збільшуйте VERSION.
-const VERSION = 'b4s-v2.1.0';
+const VERSION = 'b4s-v2.2.0';
 const SHELL = [
   './', './index.html', './style.css', './app.js', './logic.js', './config.js',
   './manifest.json', './icon.png',
@@ -41,4 +41,25 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'))));
   }
   // Усе інше (Firestore, Apps Script) — напряму, без втручання
+});
+
+// ===== Пуш-нагадування (Firebase Cloud Messaging) =====
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { data: { body: e.data ? e.data.text() : '' } }; }
+  const p = d.data || d.notification || d;
+  e.waitUntil(self.registration.showNotification(p.title || 'БЧС', {
+    body: p.body || 'Подайте план на завтра',
+    icon: './icon.png', badge: './icon.png', tag: 'bcs-reminder', renotify: true,
+    data: { link: p.link || './' },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of wins) if ('focus' in w) return w.focus();
+    return self.clients.openWindow(e.notification.data?.link || './');
+  })());
 });
