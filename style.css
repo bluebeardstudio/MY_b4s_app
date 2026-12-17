@@ -1,107 +1,286 @@
-/* 4 кольорові схеми для додатка БЧС */
-
-:root {
-    --bg-color: #0f172a;
-    --card-bg: #1e293b;
-    --text-color: #f8fafc;
-    --accent: #3b82f6;
-    --success: #22c55e;
-    --admin-color: #f59e0b;
-    --danger: #ef4444;
-    --input-bg: #0f172a;
-    --border-color: #334155;
-    --text-muted: #94a3b8;
+/* ===== Теми ===== */
+:root, body.theme-dark {
+  --bg-color: #0b0f14; --bg-glow: rgba(20,184,166,.10);
+  --card-bg: #121821; --surface: #18202b; --input-bg: #0f151d;
+  --text-color: #e8edf2; --text-muted: #8b98a8; --border-color: #232d3a;
+  --accent: #14b8a6; --accent-soft: rgba(20,184,166,.14); --on-accent: #04201c;
+  --success: #14b8a6; --on-success: #04201c;
+  --admin-color: #f5a524; --admin-soft: rgba(245,165,36,.13);
+  --danger: #f05252; --danger-soft: rgba(240,82,82,.12);
+  --info: #60a5fa; --info-soft: rgba(96,165,250,.12);
+  --wa: #25d366; --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 20px 50px -20px rgba(0,0,0,.6);
+  color-scheme: dark;
 }
-
-/* 1. Темна (за замовчуванням) */
-body.theme-dark {
-    --bg-color: #0f172a;
-    --card-bg: #1e293b;
-    --text-color: #f8fafc;
-    --accent: #3b82f6;
-    --success: #22c55e;
-    --admin-color: #f59e0b;
-    --danger: #ef4444;
-    --input-bg: #0f172a;
-    --border-color: #334155;
-    --text-muted: #94a3b8;
-}
-
-/* 2. Світла мілітарі */
 body.theme-military {
-    --bg-color: #333d29;
-    --card-bg: #4f5d40;
-    --text-color: #fefae0;
-    --accent: #859456;
-    --success: #283618;
-    --admin-color: #dda15e;
-    --danger: #bc6c25;
-    --input-bg: #536145;
-    --border-color: #606c38;
-    --text-muted: #dda15e;
+  --bg-color: #1d2117; --bg-glow: rgba(163,177,108,.12);
+  --card-bg: #262b1e; --surface: #2e3424; --input-bg: #20251a;
+  --text-color: #eef0e2; --text-muted: #a9ad92; --border-color: #3a4130;
+  --accent: #a3b16c; --accent-soft: rgba(163,177,108,.16); --on-accent: #1b2010;
+  --success: #a3b16c; --on-success: #1b2010;
+  --admin-color: #dda15e; --admin-soft: rgba(221,161,94,.15);
+  --danger: #e76f51; --danger-soft: rgba(231,111,81,.14);
+  --info: #c9b37e; --info-soft: rgba(201,179,126,.13);
+  color-scheme: dark;
 }
-
-/* 3. Світла звичайна */
 body.theme-light {
-    --bg-color: #f1f5f9;
-    --card-bg: #ffffff;
-    --text-color: #0f172a;
-    --accent: #2563eb;
-    --success: #16a34a;
-    --admin-color: #d97706;
-    --danger: #dc2626;
-    --input-bg: #f8fafc;
-    --border-color: #cbd5e1;
-    --text-muted: #64748b;
+  --bg-color: #f3f5f8; --bg-glow: rgba(13,148,136,.08);
+  --card-bg: #ffffff; --surface: #f6f8fa; --input-bg: #ffffff;
+  --text-color: #0f172a; --text-muted: #5f6b7a; --border-color: #e1e6ec;
+  --accent: #0d9488; --accent-soft: rgba(13,148,136,.10); --on-accent: #ffffff;
+  --success: #0d9488; --on-success: #ffffff;
+  --admin-color: #c2780a; --admin-soft: rgba(217,119,6,.10);
+  --danger: #dc2626; --danger-soft: rgba(220,38,38,.08);
+  --info: #2563eb; --info-soft: rgba(37,99,235,.08);
+  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 16px 40px -16px rgba(15,23,42,.18);
+  color-scheme: light;
 }
-
-/* 4. Кіберпанк з глоу */
 body.theme-cyberpunk {
-    --bg-color: #05050a;
-    --card-bg: #121223;
-    --text-color: #00ffcc;
-    --accent: #ff007f;
-    --success: #00ff66;
-    --admin-color: #ffcc00;
-    --danger: #ff0033;
-    --input-bg: #090916;
-    --border-color: #7a38ff;
-    --text-muted: #00bfff;
+  --bg-color: #07060d; --bg-glow: rgba(255,0,127,.14);
+  --card-bg: #110f1f; --surface: #17142b; --input-bg: #0b0a16;
+  --text-color: #e6fff9; --text-muted: #7fd4ff; --border-color: #2f2556;
+  --accent: #ff2e93; --accent-soft: rgba(255,46,147,.16); --on-accent: #fff;
+  --success: #00f5a0; --on-success: #05050a;
+  --admin-color: #ffd400; --admin-soft: rgba(255,212,0,.12);
+  --danger: #ff3355; --danger-soft: rgba(255,51,85,.14);
+  --info: #00e5ff; --info-soft: rgba(0,229,255,.10);
+  --shadow: 0 0 0 1px rgba(255,46,147,.35), 0 0 40px -10px rgba(255,46,147,.45);
+  color-scheme: dark;
 }
-body.theme-cyberpunk .container {
-    box-shadow: 0 0 20px rgba(255, 0, 127, 0.4), inset 0 0 10px rgba(0, 255, 204, 0.2);
-    border: 1px solid var(--accent);
+body.theme-cyberpunk .submit-btn { box-shadow: 0 0 18px -4px var(--success); }
+body.theme-cyberpunk .bcs-btn { box-shadow: 0 0 18px -4px var(--admin-color); }
+
+/* ===== Каркас ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background:
+    radial-gradient(900px 500px at 50% -10%, var(--bg-glow), transparent 70%),
+    var(--bg-color);
+  background-attachment: fixed;
+  color: var(--text-color);
+  margin: 0; padding: 28px 16px; min-height: 100vh; min-height: 100dvh;
+  display: flex; justify-content: center; align-items: flex-start;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .3s, color .3s;
 }
-body.theme-cyberpunk button.submit-btn {
-    box-shadow: 0 0 10px var(--success);
+.container {
+  width: 100%; max-width: 460px; background: var(--card-bg);
+  padding: 22px; border-radius: 22px; border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
 }
-body.theme-cyberpunk .bcs-btn {
-    box-shadow: 0 0 10px var(--admin-color);
+.header-flex { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark {
+  width: 44px; height: 44px; flex-shrink: 0; padding: 5px; border-radius: 13px;
+  background: var(--accent-soft); border: 1px solid var(--border-color);
 }
-body.theme-cyberpunk .bcs-btn-small {
-    box-shadow: 0 0 10px var(--success);
+.brand-text { min-width: 0; }
+h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subtitle::first-letter { text-transform: uppercase; }
+
+label { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.optional { font-weight: 500; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-color); }
+.small-label { font-size: 12px; margin: 10px 0 6px; }
+select, input, textarea {
+  width: 100%; padding: 13px 14px; margin-bottom: 18px; border-radius: 12px;
+  border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color);
+  font-size: 16px; font-family: inherit; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+textarea { resize: vertical; min-height: 64px; line-height: 1.45; }
+select:focus, input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+select {
+  appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b98a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 18px;
+}
+::placeholder { color: var(--text-muted); opacity: .7; }
+select.compact, .compact { padding: 10px 12px; font-size: 14px; margin-bottom: 10px; border-radius: 10px; }
+select.compact { padding-right: 36px; }
+button { font-family: inherit; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.muted-center { font-size: 12px; color: var(--text-muted); text-align: center; padding: 14px; }
+
+.admin-toggle {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  background: var(--surface); border: 1px solid var(--border-color); color: var(--text-muted);
+  padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s;
+}
+.admin-toggle svg { width: 16px; height: 16px; }
+.admin-toggle:hover { color: var(--text-color); }
+.admin-toggle.active { border-color: var(--admin-color); color: var(--admin-color); background: var(--admin-soft); }
+
+.offline-badge {
+  font-size: 12.5px; padding: 10px 12px; border-radius: 12px; margin-bottom: 16px;
+  background: var(--admin-soft); border: 1px solid color-mix(in srgb, var(--admin-color) 40%, transparent); color: var(--admin-color);
 }
 
-/* Стилі для розділених кнопок БЧС (PDF + WhatsApp) */
-.bcs-actions-grid {
-    display: grid;
-    grid-template-columns: 4fr 1fr;
-    gap: 8px;
-    margin-bottom: 14px;
+/* ===== Форма бійця ===== */
+.last-submit-info {
+  font-size: 12.5px; color: var(--info); margin: -8px 0 18px; padding: 10px 12px; line-height: 1.45;
+  background: var(--info-soft); border: 1px solid color-mix(in srgb, var(--info) 30%, transparent); border-radius: 12px;
 }
+.last-submit-info.warning { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+
+.status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.status-btn {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  padding: 14px; min-height: 86px; border: 1px solid var(--border-color); background: var(--surface); color: var(--text-color);
+  border-radius: 14px; font-size: 14.5px; font-weight: 600; cursor: pointer; text-align: left;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.status-btn:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border-color)); }
+.status-btn:active { transform: scale(.98); }
+.status-btn.full-width { grid-column: span 2; min-height: 64px; flex-direction: row; align-items: center; }
+.status-btn.full-width .date-mark { margin-left: auto; }
+.status-icon {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px;
+  background: var(--input-bg); color: var(--text-muted); transition: all .15s;
+}
+.status-icon svg { width: 18px; height: 18px; }
+.status-btn .date-mark {
+  font-size: 11px; font-weight: 500; color: var(--text-muted);
+  padding: 2px 8px; border-radius: 999px; background: var(--input-bg);
+}
+.status-btn:not(.full-width) .date-mark { position: absolute; top: 14px; right: 12px; }
+.status-btn.active { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.status-btn.active .status-icon { background: var(--accent); color: var(--on-accent); }
+.status-btn.active .date-mark { color: var(--accent); }
+
+.submit-btn {
+  width: 100%; padding: 16px; background: var(--success); color: var(--on-success); border: none;
+  border-radius: 14px; font-size: 16px; font-weight: 700; letter-spacing: .01em; cursor: pointer; margin-bottom: 4px;
+  transition: filter .15s, transform .1s;
+}
+.submit-btn:hover { filter: brightness(1.08); }
+.submit-btn:active { transform: scale(.99); }
+.submit-btn:disabled { opacity: .6; cursor: wait; }
+
+/* ===== Адмінка ===== */
+.admin-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.admin-label { color: var(--admin-color); font-weight: 700; font-size: 14px; }
+.counter {
+  font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border-color); font-variant-numeric: tabular-nums;
+}
+.counter.all-ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 50%, transparent); background: var(--accent-soft); }
+.counter.has-missing { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); background: var(--danger-soft); }
+
+.bcs-actions-grid { display: grid; grid-template-columns: 1fr 56px; gap: 8px; margin-bottom: 14px; }
+.bcs-btn {
+  width: 100%; padding: 15px; background: var(--admin-color); color: #1a1205; border: none;
+  border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: filter .15s;
+}
+.bcs-btn:hover, .bcs-btn-small:hover { filter: brightness(1.08); }
+.bcs-btn:disabled, .bcs-btn-small:disabled { opacity: .6; cursor: wait; }
 .bcs-btn-small {
-    background: #25D366; /* Фірмовий зелений колір WhatsApp */
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.2s;
+  background: var(--wa, #25d366); color: #fff; border: none; border-radius: 14px; font-size: 20px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
 }
-.bcs-btn-small:hover {
-    opacity: 0.9;
+
+.auto-warning {
+  font-size: 12.5px; line-height: 1.5; padding: 12px 14px; margin-bottom: 14px; border-radius: 14px;
+  background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); color: var(--text-color);
+}
+.auto-warning b { color: var(--danger); }
+.auto-warning ul { margin: 6px 0 0; padding-left: 18px; }
+
+.admin-report-box {
+  background: var(--surface); border: 1px solid var(--border-color); border-radius: 14px;
+  padding: 4px 12px; margin-bottom: 10px; max-height: 300px; overflow-y: auto;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.admin-report-box.loading {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--accent-soft) 50%, var(--surface) 75%);
+  background-size: 200% 100%; animation: shimmer 1.4s infinite linear;
+}
+.report-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 13px; padding: 9px 0; border-bottom: 1px solid var(--border-color);
+}
+.report-row:last-child { border-bottom: none; }
+.report-row .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.report-row .right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.badge { padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 12px; white-space: nowrap; }
+.badge.ok { background: var(--accent-soft); color: var(--success); }
+.badge.auto { background: var(--admin-soft); color: var(--admin-color); }
+.badge.none { background: var(--danger-soft); color: var(--danger); }
+.danger-dot { display: inline-block; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; box-shadow: 0 0 0 3px var(--danger-soft); }
+.ping-btn {
+  background: none; border: 1px solid var(--border-color); color: var(--admin-color);
+  border-radius: 999px; padding: 3px 9px; cursor: pointer; font-size: 11.5px; font-weight: 600;
+}
+.ping-btn:hover { background: var(--admin-soft); }
+
+.accordion {
+  background: var(--surface); border: 1px solid var(--border-color); color: var(--text-color);
+  padding: 12px 14px; width: 100%; text-align: left; border-radius: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; transition: border-color .15s;
+}
+.accordion span:last-child { color: var(--text-muted); font-size: 11px; }
+.accordion:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border-color)); }
+.accordion-content { max-height: 0; overflow: hidden; transition: max-height .3s ease; padding: 0 2px; }
+.accordion-content.open { max-height: 460px; overflow-y: auto; margin-bottom: 12px; padding-top: 4px; }
+
+.inline-form { display: flex; gap: 6px; margin-bottom: 8px; }
+.inline-form input { margin-bottom: 0; padding: 10px 12px; font-size: 14px; border-radius: 10px; }
+.plus-btn { background: var(--admin-color); border: none; color: #1a1205; padding: 0 16px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 18px; }
+.team-item {
+  display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; margin-bottom: 4px;
+  background: var(--surface); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-color);
+}
+.x-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+.x-btn:hover { color: var(--danger); background: var(--danger-soft); }
+
+.secondary-btn {
+  width: 100%; padding: 12px; background: var(--accent); color: var(--on-accent);
+  border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+}
+.ghost-btn {
+  width: 100%; padding: 11px; background: none; color: var(--text-muted); cursor: pointer; font-size: 13px; font-weight: 500;
+  border: 1px dashed var(--border-color); border-radius: 12px; margin-bottom: 8px; transition: all .15s;
+}
+.ghost-btn:hover { color: var(--text-color); border-color: var(--accent); border-style: solid; }
+
+/* ===== Низ ===== */
+.bottom-action-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 4px; padding-top: 18px; border-top: 1px solid var(--border-color); }
+.theme-select, .refresh-btn-half {
+  padding: 10px 12px; background: transparent; border: 1px solid var(--border-color); color: var(--text-muted);
+  border-radius: 10px; font-size: 12.5px; cursor: pointer; text-align: center; margin-bottom: 0;
+}
+.theme-select { text-align: left; padding-right: 32px; background-size: 15px; background-position: right 10px center; }
+.theme-select:hover, .refresh-btn-half:hover { color: var(--text-color); border-color: var(--accent); }
+.status-message { text-align: center; margin-top: 14px; font-size: 14px; font-weight: 500; min-height: 1em; }
+.status-message:empty { margin-top: 0; }
+.status-message.ok { color: var(--success); }
+.status-message.err { color: var(--danger); }
+.status-message.info { color: var(--admin-color); }
+.app-version { text-align: center; margin-top: 14px; font-size: 11px; color: var(--text-muted); opacity: .7; letter-spacing: .5px; }
+
+/* ===== PIN ===== */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+}
+.modal { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 22px; width: 100%; max-width: 330px; box-shadow: var(--shadow); }
+.modal h3 { margin: 0 0 16px; font-size: 17px; }
+.modal input { text-align: center; font-size: 24px; letter-spacing: 8px; margin-bottom: 8px; }
+.pin-error { color: var(--danger); font-size: 12px; min-height: 16px; margin-bottom: 10px; text-align: center; }
+.modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.modal-actions .ghost-btn { margin: 0; }
+
+/* ===== Телефон: на весь екран, кнопка завжди під рукою ===== */
+@media (max-width: 520px) {
+  body { padding: 0; align-items: stretch; }
+  .container {
+    max-width: none; border-radius: 0; border: none; box-shadow: none; background: transparent;
+    padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    padding-top: calc(18px + env(safe-area-inset-top));
+  }
+  .submit-btn { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 10px 30px -8px rgba(0,0,0,.55); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }

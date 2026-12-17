@@ -10,7 +10,7 @@
 | `firestore.rules` | правила доступу — вставити у Firebase |
 | `apps-script/Code.gs` | новий код для Apps Script (таблиця) |
 
-Файли `OneSignalSDK*.js`, `APP_SCRIPT.txt`, `.git.zip` і файл ` -n 20git log…` з репозиторію **видаліть**.
+Застосунок живе в корені сайту; стара адреса `/v2/` просто перекидає сюди.
 
 ## Налаштування Firebase (проєкт B4S-Teleradio), ~10 хв
 
@@ -32,7 +32,7 @@
 2. ⚙️ Project Settings → Time zone: **(GMT+02:00) Kyiv**.
 3. **Deploy → New deployment** → Web app, Execute as: Me, Who has access: Anyone → Deploy.
    Новий URL вписати в `SHEETS_URL` у `config.js`. Старе розгортання не чіпати — на ньому працює v1.
-4. Тригер `sendRemindersToMissingMembers` (якщо був) працює й далі.
+4. Тригер **checkAndSendScheduledReminders** (Time-driven, щогодини) раз на день, у час з аркуша `Notification_Time!A2` (зараз 18:00), шле лист тим, хто ще не подав. Пошти — в аркуші `Team`, колонка B.
 
 Аркуш `Responses` тепер має колонки: *Дата подачі | Службовець | Статус | Задача | До | Джерело*.
 Перші 4 колонки — як раніше, тож формули в `Final_B4S` мають працювати. **Перевірте `Final_B4S` після першого звіту.**

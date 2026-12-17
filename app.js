@@ -125,6 +125,8 @@ function initChrome() {
     localStorage.setItem(LS.theme, e.target.value);
   });
   $('appVersion').textContent = APP_VERSION;
+  const today = new Date().toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('subTitle').textContent = `${UNIT_NAME} · ${today}`;
   $('refreshBtn').addEventListener('click', async () => {
     const reg = await navigator.serviceWorker?.getRegistration();
     await reg?.update().catch(() => {});
@@ -155,10 +157,10 @@ function renderDetails(container, status, values = {}, compact = false) {
     );
   } else {
     const ta = el('textarea', { id: container.id + '_task', rows: compact ? '2' : '3', class: cls,
-                                placeholder: 'Що плануєте робити…', maxlength: '500', required: '' });
+                                placeholder: 'Що плануєте робити… (можна залишити порожнім)', maxlength: '500' });
     ta.value = values.task || '';
     container.append(
-      el('label', { for: container.id + '_task', class: compact ? 'small-label' : '' }, 'Коротко задачу на завтра:'),
+      el('label', { for: container.id + '_task', class: compact ? 'small-label' : '' }, el('span', {}, 'Задача на завтра '), el('span', { class: 'optional' }, 'необов\'язково')),
       ta,
     );
   }
@@ -172,7 +174,6 @@ function readDetails(container, status) {
     return { until, task: L.taskForStatus(status, '', until) };
   }
   const task = ($(container.id + '_task')?.value || '').trim();
-  if (!task) return { error: 'Вкажіть задачу!' };
   return { until: null, task };
 }
 
@@ -201,6 +202,21 @@ async function saveReport(member, status, details, submittedBy) {
 }
 
 // ============ Форма бійця ============
+// Лінійні іконки статусів (стиль Lucide)
+const ICONS = {
+  'Дистанційно': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  'ППД': '<path d="M4 21V5l8-2 8 2v16"/><path d="M9 21v-4h6v4"/><path d="M9 8h.01M15 8h.01M9 12h.01M15 12h.01"/>',
+  'Лікування': '<path d="M11 2v2M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+  'Відрядження': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',
+  'Відпустка': '<path d="M13 21c0-6 1-10 3-13"/><path d="M16 8c-2-3-6-3-8-1 3 0 5 1 8 1Z"/><path d="M16 8c1-3 5-4 7-2-3 0-5 1-7 2Z"/><path d="M3 21h18"/>',
+};
+function iconSvg(id) {
+  const span = document.createElement('span');
+  span.className = 'status-icon';
+  span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id] || ''}</svg>`;
+  return span;
+}
+
 function initUserForm() {
   const grid = $('statusGrid');
   L.STATUSES.forEach((s, i) => {
@@ -209,8 +225,8 @@ function initUserForm() {
       class: 'status-btn' + (i === L.STATUSES.length - 1 && L.STATUSES.length % 2 ? ' full-width' : ''),
       'data-value': s.id,
       onclick: () => selectStatus(s.id),
-    }, s.id);
-    if (s.needsUntil) btn.append(el('span', { class: 'date-mark' }, '📅 до дати'));
+    }, iconSvg(s.id), el('span', { class: 'status-label' }, s.id));
+    if (s.needsUntil) btn.append(el('span', { class: 'date-mark' }, 'до дати'));
     grid.append(btn);
   });
 
@@ -442,13 +458,19 @@ async function pingMembers(names) {
   }
 }
 
+// id з імені: два адміни, що одночасно додають ту саму людину, пишуть в один документ (без дублів)
+function memberIdFor(name) {
+  return 'm_' + name.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').slice(0, 80);
+}
+
 async function addMember(e) {
   e.preventDefault();
   const name = $('newMemberName').value.trim().replace(/\s+/g, ' ');
   if (!name) return;
   if (state.members.some(m => m.name.toLowerCase() === name.toLowerCase())) return alert('Така людина вже є у складі.');
   try {
-    await withTimeout(setDoc(doc(collection(db, 'members')), { name, createdAt: serverTimestamp() }), 5000);
+    // id з імені: два адміни, що одночасно додають ту саму людину, пишуть в один документ (без дублів)
+    await withTimeout(setDoc(doc(db, 'members', memberIdFor(name)), { name, createdAt: serverTimestamp() }), 5000);
     $('newMemberName').value = '';
     sheetsBackground('addMember', { name });
   } catch (err) { alert('Помилка додавання: ' + err.message); }
@@ -553,7 +575,7 @@ async function importFromSheets() {
     for (const raw of res.team) {
       const name = String(raw).trim().replace(/\s+/g, ' ');
       if (!name || byName.has(name.toLowerCase())) continue;
-      const ref = doc(collection(db, 'members'));
+      const ref = doc(db, 'members', memberIdFor(name));
       batch.set(ref, { name, createdAt: serverTimestamp() }); ops++; addedM++;
       byName.set(name.toLowerCase(), { id: ref.id, name });
       await commitIfFull();

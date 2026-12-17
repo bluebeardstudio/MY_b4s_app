@@ -1,14 +1,13 @@
-/**
- * БЧС v2 — резервна Google-таблиця + PDF + email-нагадування.
- * Основні дані тепер у Firebase; сюди застосунок дописує копію у фоні.
- *
- * Аркуші:
- *   Team       — A: Ім'я, B: Пошта (пошта потрібна для нагадувань)
- *   Responses  — останній статус кожного: A Дата подачі | B Службовець | C Статус | D Задача | E До | F Джерело
- *   Log        — усі подачі підряд (історія)
- *   BCS_Log    — коли і як подавався звіт БЧС, хто був записаний автоматично
- *   Final_B4S  — ваш аркуш для PDF (не чіпається)
- */
+// БЧС v2 — резервна Google-таблиця + PDF + email-нагадування.
+// Основні дані тепер у Firebase; сюди застосунок дописує копію у фоні.
+// 
+// Аркуші:
+// Team       — A: Ім'я, B: Пошта (пошта потрібна для нагадувань)
+// Responses  — останній статус кожного: A Дата подачі | B Службовець | C Статус | D Задача | E До | F Джерело
+// Log        — усі подачі підряд (історія)
+// BCS_Log    — коли і як подавався звіт БЧС, хто був записаний автоматично
+// Final_B4S  — ваш аркуш для PDF (не чіпається)
+// Notification_Time — A2: час щоденного нагадування (напр. 18:00)
 
 var SS = SpreadsheetApp.getActiveSpreadsheet();
 var TZ = Session.getScriptTimeZone(); // має бути Europe/Kiev (Project Settings → Time zone)
@@ -282,4 +281,31 @@ function exportResponses() {
       submittedAt: submitted ? Utilities.formatDate(submitted, TZ, "yyyy-MM-dd'T'HH:mm:ss") : null,
     };
   }).filter(function (x) { return x.name && x.status; });
+}
+
+// Годинний тригер (Triggers → checkAndSendScheduledReminders, щогодини).
+// Раз на день, щойно настав час з аркуша Notification_Time!A2 (напр. 18:00),
+// шле лист тим, хто ще не подав звіт. Помилки ловляться — тригер не падає.
+function checkAndSendScheduledReminders() {
+  try {
+    var now = new Date();
+    var today = dayKey(now);
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty("REMINDER_DAY") === today) return;
+    var hm = reminderTime();
+    var nowMin = Number(Utilities.formatDate(now, TZ, "H")) * 60 + Number(Utilities.formatDate(now, TZ, "m"));
+    if (nowMin < hm) return;
+    props.setProperty("REMINDER_DAY", today);
+    sendRemindersToMissingMembers();
+  } catch (err) {
+    Logger.log("checkAndSendScheduledReminders: " + err);
+  }
+}
+
+// Час нагадування у хвилинах від півночі; за замовчуванням 18:00
+function reminderTime() {
+  var sh = SS.getSheetByName("Notification_Time");
+  var txt = sh ? String(sh.getRange("A2").getDisplayValue() || "") : "";
+  var m = txt.match(/(\d{1,2})[:.](\d{2})/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 18 * 60;
 }
