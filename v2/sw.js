@@ -1,6 +1,6 @@
 // Service worker: застосунок відкривається і без інтернету.
 // При кожному оновленні файлів збільшуйте VERSION.
-const VERSION = 'b4s-v2.0.1';
+const VERSION = 'b4s-v2.0.2';
 const SHELL = [
   './', './index.html', './style.css', './app.js', './logic.js', './config.js',
   './manifest.json', '../icon.png',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (e) => {
 
   // Файли застосунку: спершу мережа (щоб оновлення приходили), без мережі — кеш
   if (url.origin === self.location.origin) {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'))));

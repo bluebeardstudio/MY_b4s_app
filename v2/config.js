@@ -19,4 +19,4 @@ export const SHEETS_URL = "https://script.google.com/macros/s/AKfycbzti78dqOWq8G
 export const WHATSAPP_PHONE = "380933193077";
 export const UNIT_NAME = "Телерадіо відділ";
 
-export const APP_VERSION = "v2.0.1";
+export const APP_VERSION = "v2.0.2";
