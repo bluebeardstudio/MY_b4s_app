@@ -22,4 +22,4 @@ export const UNIT_NAME = "Телерадіо відділ";
 // Публічний ключ Web Push (Firebase → Project settings → Cloud Messaging → Web Push certificates)
 export const VAPID_KEY = "BBsMcXvFLlyj2kBm7rd3-dDw_JhURhVQfFNTqQwEKKNP9k7VohyWT053G6CGlB6NQZa_D6bjtojXs_rbSv_L39k";
 
-export const APP_VERSION = "v2.2.0";
+export const APP_VERSION = "v2.2.1";
